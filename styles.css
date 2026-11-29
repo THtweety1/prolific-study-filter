@@ -1,0 +1,33 @@
+/* Highlighted high-value study card */
+.psf-highlight {
+  border: 2px solid #16a34a !important;
+  background-color: #f0fdf4 !important;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.15) !important;
+  border-radius: 8px !important;
+  transition: all 0.2s ease-in-out;
+}
+
+/* Badge injected onto matching study cards */
+.psf-badge {
+  display: inline-block;
+  background-color: #16a34a;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+  letter-spacing: 0.3px;
+}
+
+/* Dimmed low-value or excluded study card */
+.psf-dimmed {
+  opacity: 0.42 !important;
+  filter: grayscale(65%);
+  transition: opacity 0.2s ease-in-out;
+}
+
+.psf-dimmed:hover {
+  opacity: 0.85 !important;
+  filter: none;
+}

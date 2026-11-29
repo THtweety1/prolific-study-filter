@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Prolific Study Filter",
+  "version": "1.0.0",
+  "description": "Highlights high-paying Prolific studies based on hourly rate, completion time, and custom keywords.",
+  "permissions": [
+    "storage",
+    "notifications"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Prolific Study Filter"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://app.prolific.com/*"],
+      "js": ["content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
