@@ -11,6 +11,7 @@ const GBP_TO_USD = 1.30;
 
 let currentSettings = { ...DEFAULT_SETTINGS };
 const alertedStudyIds = new Set();
+let sharedAudioCtx = null;
 
 function parseKeywords(str) {
   return (str || "")
@@ -51,19 +52,30 @@ function parseStudyMetrics(text) {
 }
 
 function playAlertChime() {
+  // Only start AudioContext after a user gesture on the page to satisfy Chrome's autoplay policy
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) {
+    return;
+  }
+
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
+    if (!sharedAudioCtx) {
+      sharedAudioCtx = new AudioCtx();
+    }
+    if (sharedAudioCtx.state === "suspended") {
+      sharedAudioCtx.resume();
+    }
+
+    const osc = sharedAudioCtx.createOscillator();
+    const gain = sharedAudioCtx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(880, ctx.currentTime);
-    gain.gain.setValueAtTime(0.08, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+    osc.frequency.setValueAtTime(880, sharedAudioCtx.currentTime);
+    gain.gain.setValueAtTime(0.08, sharedAudioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, sharedAudioCtx.currentTime + 0.35);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(sharedAudioCtx.destination);
     osc.start();
-    osc.stop(ctx.currentTime + 0.35);
+    osc.stop(sharedAudioCtx.currentTime + 0.35);
   } catch (e) {}
 }
 
