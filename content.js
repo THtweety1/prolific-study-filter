@@ -3,10 +3,10 @@ const DEFAULT_SETTINGS = {
   minReward: 1.0,
   maxMinutes: 30,
   boostKeywords: "AI, LLM, chatbot, evaluation, writing, reasoning",
-  excludeKeywords: "webcam, microphone, download, in-person"
+  excludeKeywords: "webcam, microphone, download, in-person",
+  enableAlerts: true
 };
 
-// Approximate GBP (£) to USD ($) exchange rate (update anytime as needed)
 const GBP_TO_USD = 1.30;
 
 let currentSettings = { ...DEFAULT_SETTINGS };
@@ -19,13 +19,11 @@ function parseKeywords(str) {
     .filter((word) => word.length > 0);
 }
 
-// Helper: Convert matched currency value to USD if symbol is £
 function toUsd(amount, symbol) {
   return symbol === "£" ? amount * GBP_TO_USD : amount;
 }
 
 function parseStudyMetrics(text) {
-  // Capture both the currency symbol ($ or £) and numeric reward (ignoring "/hr")
   const rewardMatches = [...text.matchAll(/([$£])\s*(\d+(?:\.\d+)?)(?!\s*\/hr)/gi)];
   let reward = null;
   let isGbp = false;
@@ -37,11 +35,9 @@ function parseStudyMetrics(text) {
     reward = toUsd(rawAmount, symbol);
   }
 
-  // Matches completion time like "5 mins" or "12 minutes"
   const timeMatch = text.match(/(\d+)\s*min(?:ute)?s?/i);
   const minutes = timeMatch ? parseInt(timeMatch[1], 10) : null;
 
-  // Capture explicit hourly rate with its symbol ($ or £) if displayed
   const explicitRateMatch = text.match(/([$£])\s*(\d+(?:\.\d+)?)\s*\/hr/i);
   let hourlyRate = null;
 
@@ -114,14 +110,17 @@ function scanStudies() {
       const studyKey = rawText.slice(0, 80);
       if (!alertedStudyIds.has(studyKey)) {
         alertedStudyIds.add(studyKey);
-        playAlertChime();
 
-        const lines = rawText.split("\n").map((l) => l.trim()).filter(Boolean);
-        const titleLine = lines[0] || "Matching Study";
-        chrome.runtime.sendMessage({
-          type: "NEW_HIGH_VALUE_STUDY",
-          summary: `${titleLine} (${rateLabel} • ${minutes} mins)`
-        });
+        if (currentSettings.enableAlerts) {
+          playAlertChime();
+
+          const lines = rawText.split("\n").map((l) => l.trim()).filter(Boolean);
+          const titleLine = lines[0] || "Matching Study";
+          chrome.runtime.sendMessage({
+            type: "NEW_HIGH_VALUE_STUDY",
+            summary: `${titleLine} (${rateLabel} • ${minutes} mins)`
+          });
+        }
       }
     } else {
       card.classList.add("psf-dimmed");

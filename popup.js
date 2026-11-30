@@ -3,7 +3,8 @@ const DEFAULT_SETTINGS = {
   minReward: 1.0,
   maxMinutes: 30,
   boostKeywords: "AI, LLM, chatbot, evaluation, writing, reasoning",
-  excludeKeywords: "webcam, microphone, download, in-person"
+  excludeKeywords: "webcam, microphone, download, in-person",
+  enableAlerts: true
 };
 
 // Load saved settings as soon as the popup opens
@@ -14,6 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("maxMinutes").value = items.maxMinutes;
     document.getElementById("boostKeywords").value = items.boostKeywords;
     document.getElementById("excludeKeywords").value = items.excludeKeywords;
+    document.getElementById("enableAlerts").checked = items.enableAlerts;
   });
 });
 
@@ -24,7 +26,8 @@ document.getElementById("saveBtn").addEventListener("click", () => {
     minReward: parseFloat(document.getElementById("minReward").value) || 0,
     maxMinutes: parseInt(document.getElementById("maxMinutes").value, 10) || 999,
     boostKeywords: document.getElementById("boostKeywords").value.trim(),
-    excludeKeywords: document.getElementById("excludeKeywords").value.trim()
+    excludeKeywords: document.getElementById("excludeKeywords").value.trim(),
+    enableAlerts: document.getElementById("enableAlerts").checked
   };
 
   chrome.storage.sync.set(settings, () => {

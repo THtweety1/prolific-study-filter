@@ -36,6 +36,22 @@
       border-radius: 6px;
       font-size: 13px;
     }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .checkbox-row label {
+      margin: 0;
+      cursor: pointer;
+    }
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #16a34a;
+      cursor: pointer;
+    }
     button {
       width: 100%;
       padding: 8px;
@@ -86,6 +102,11 @@
   <div class="field">
     <label for="excludeKeywords">Dim/Skip Keywords (comma-separated)</label>
     <input type="text" id="excludeKeywords" placeholder="webcam, microphone, download" />
+  </div>
+
+  <div class="checkbox-row">
+    <input type="checkbox" id="enableAlerts" />
+    <label for="enableAlerts">Enable desktop &amp; sound alerts</label>
   </div>
 
   <button id="saveBtn">Save Filters</button>
