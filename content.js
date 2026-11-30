@@ -90,7 +90,7 @@ function scanStudies() {
       reward >= currentSettings.minReward &&
       minutes <= currentSettings.maxMinutes;
 
-    if (!hasExcluded && (meetsPay || hasBoosted)) {
+    if (!hasExcluded && meetsPay) {
       card.classList.add("psf-highlight");
 
       const badge = document.createElement("div");
