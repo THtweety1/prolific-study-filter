@@ -10,7 +10,7 @@ A Manifest V3 Chrome Extension that automatically evaluates studies on the Proli
 - **Synced Settings Popup:** Configure thresholds, keywords, and alert preferences anytime from the toolbar popup (`chrome.storage.sync`), applying changes live to open Prolific tabs.
 
 ## Project Structure
-- `manifest.json` — Manifest V3 configuration (`v1.2.0`), permissions (`storage`, `notifications`, `tabs`), and service worker registration.
+- `manifest.json` — Manifest V3 configuration (`v1.2.1`), permissions (`storage`, `notifications`, `tabs`), and service worker registration.
 - `content.js` — DOM scanner, GBP-to-USD hourly rate parser, badge injector, and `MutationObserver`.
 - `background.js` — Service worker handling `chrome.notifications` alerts and focusing the Prolific tab on click.
 - `popup.html` & `popup.js` — Toolbar settings UI backed by `chrome.storage.sync`.
