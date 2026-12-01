@@ -87,16 +87,22 @@ function scanStudies() {
   const boostList = parseKeywords(currentSettings.boostKeywords);
   const excludeList = parseKeywords(currentSettings.excludeKeywords);
 
-  candidateCards.forEach((card) => {
+  if (window.__psfIsScanning) return;
+  window.__psfIsScanning = true;
+  try {
+
+  // Filter out nested child elements when a parent container already matched
+  const allCandidates = Array.from(candidateCards);
+  const topLevelCards = allCandidates.filter(
+    (el) => !allCandidates.some((other) => other !== el && other.contains(el))
+  );
+
+  topLevelCards.forEach((card) => {
     const rawText = card.innerText || "";
     const lowerText = rawText.toLowerCase();
 
     const { reward, minutes, hourlyRate, isGbp } = parseStudyMetrics(rawText);
     if (reward === null || minutes === null) return;
-
-    card.classList.remove("psf-highlight", "psf-dimmed");
-    const existingBadge = card.querySelector(".psf-badge");
-    if (existingBadge) existingBadge.remove();
 
     const hasExcluded = excludeList.some((kw) => lowerText.includes(kw));
     const hasBoosted = boostList.some((kw) => lowerText.includes(kw));
@@ -108,16 +114,27 @@ function scanStudies() {
       minutes <= currentSettings.maxMinutes;
 
     if (!hasExcluded && (meetsPay || hasBoosted)) {
+      if (card.closest(".psf-highlight") && !card.classList.contains("psf-highlight")) {
+        return;
+      }
       card.classList.add("psf-highlight");
+      card.classList.remove("psf-dimmed");
 
-      const badge = document.createElement("div");
-      badge.className = "psf-badge";
       const usdPrefix = isGbp ? "~$" : "$";
       const rateLabel = hourlyRate ? `${usdPrefix}${hourlyRate.toFixed(2)}/hr` : "Keyword Match";
-      badge.textContent = hasBoosted
+      const desiredText = hasBoosted
         ? `★ ${rateLabel} • Keyword Match`
         : `★ ${rateLabel} • High Value`;
-      card.prepend(badge);
+
+      let badge = card.querySelector(":scope > .psf-badge");
+      if (!badge) {
+        badge = document.createElement("div");
+        badge.className = "psf-badge";
+        badge.textContent = desiredText;
+        card.prepend(badge);
+      } else if (badge.textContent !== desiredText) {
+        badge.textContent = desiredText;
+      }
 
       const studyKey = rawText.slice(0, 80);
       if (!alertedStudyIds.has(studyKey)) {
@@ -135,9 +152,15 @@ function scanStudies() {
         }
       }
     } else {
+      card.classList.remove("psf-highlight");
+      const oldBadge = card.querySelector(":scope > .psf-badge");
+      if (oldBadge) oldBadge.remove();
       card.classList.add("psf-dimmed");
     }
   });
+  } finally {
+    setTimeout(() => { window.__psfIsScanning = false; }, 100);
+  }
 }
 
 chrome.storage.sync.get(DEFAULT_SETTINGS, (saved) => {
